@@ -1,0 +1,6 @@
+*.class
+*.log
+__pycache__/
+target/
+deps.txt
+.idea/
