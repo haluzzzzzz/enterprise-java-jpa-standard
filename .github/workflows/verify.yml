@@ -14,7 +14,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: maven
+          cache-dependency-path: tests/region/pom.xml
       - run: python3 scripts/check.py
       - run: python3 tests/architecture.py
-      - run: mvn -B -f tests/region/pom.xml dependency:build-classpath -Dmdep.outputFile=deps.txt
+      - name: Resolve test dependencies
+        run: |
+          for attempt in 1 2 3; do
+            mvn -B -ntp -f tests/region/pom.xml org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -Dmdep.outputFile=deps.txt && exit 0
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 10)); fi
+          done
+          exit 1
       - run: python3 scripts/verify.py "$(cat tests/region/deps.txt)" --h2
